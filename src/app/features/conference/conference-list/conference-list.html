@@ -5,7 +5,7 @@
 <div class="container">
 @for(conf of filter();track conf.id) {
     @if(conf.nbPlaces>0){
-<app-card [conf]="conf"> </app-card>
+<app-card [conf]="conf" (likerFromCard)="liker($event)" (addToFavoriteFromCard)="addToFavorites( $event)" > </app-card>
 }
 }@empty {
   <p>Aucune conference disponible pour le moment.</p>

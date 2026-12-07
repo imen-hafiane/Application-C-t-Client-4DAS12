@@ -1,9 +1,11 @@
-import { Component } from '@angular/core';
-import { Conference } from '../../models/conference';
+import { Component, inject } from '@angular/core';
+import { Conference } from '../../../models/conference';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { signal } from '@angular/core';
-import { Card } from '../card/card';
+import { Card } from '../../../core/card/card';
+import { ConferenceService } from '../../../services/conference-service';
+
 
 @Component({
   selector: 'app-conference-list',
@@ -14,6 +16,7 @@ import { Card } from '../card/card';
 export class ConferenceList {
   x=signal(2);
   searchItem = '';
+  liste=signal<Conference[]>([]);
   favoriteList=signal<Conference[]>([]);
   confList=signal<Conference[]>([
   {
@@ -68,15 +71,16 @@ nbLikes: 0
    nbLikes: 2
   },
  ]);
-
-constructor() {
+//l private zede methode d'injection de service
+constructor(private conferenceService: ConferenceService) {
   console.log(this.x());
   this.x.set(3);
   console.log(this.x());
   this.x.update(x => x + 1);
+  this.liste.set(this.conferenceService.getConfList());
 }
 
-
+confServiceInject=inject(ConferenceService);
 
  addToFavorites(conf: Conference) {
   if (this.favoriteList().includes(conf)) {
@@ -85,12 +89,13 @@ constructor() {
     return this.favoriteList().push(conf);
     }
   }
-  liker(conf: Conference) {
-    return conf.nbLikes++;
+  liker(idconf: number) {
+    return this.liste.update(
+      confs=> confs.map((conf) =>  (conf.id==idconf? {...conf, nbLikes: conf.nbLikes + 1} : conf)))
   }
 
   filter(){
-    return this.confList().filter(conf =>
+    return this.liste().filter(conf =>
       conf.titre.toLowerCase().includes(this.searchItem.toLowerCase()));
   }
 
